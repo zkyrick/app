@@ -1,1 +1,1162 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEWMIND</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-bg: #0d1b2a;
+      --c-surface: rgba(255,255,255,0.05);
+      --c-border: rgba(96,165,250,0.18);
+      --c-border-hover: rgba(96,165,250,0.45);
+      --c-blue: #60a5fa;
+      --c-blue-dim: rgba(96,165,250,0.12);
+      --c-text: #dde6f0;
+      --c-muted: rgba(186,210,235,0.55);
+      --c-accent: #93c5fd;
+      --c-teal: #2dd4bf;
+      --c-rose: #fb7185;
+      --c-amber: #fbbf24;
+      --nav-h: 68px;
+      --header-h: 60px;
+      --status-h: 0px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { height:100%; width:100%; overflow:hidden; }
+    body {
+      background: var(--c-bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--c-text);
+      position: fixed;
+      inset: 0;
+    }
 
+    /* APP SHELL */
+    .app-shell { display:flex; flex-direction:column; height:100%; width:100%; }
+
+    /* HEADER */
+    .app-header {
+      height: var(--header-h);
+      background: rgba(13,27,42,0.95);
+      border-bottom: 1px solid var(--c-border);
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+      backdrop-filter: blur(20px);
+      z-index: 10;
+    }
+    .app-logo { font-size: 26px; }
+    .app-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: #fff; }
+    .app-subtitle { font-size: 11px; color: var(--c-muted); }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg,#3b82f6,#2dd4bf);
+      border: none; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; font-size: 15px; color: #fff;
+    }
+    .progress-ring {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: conic-gradient(#60a5fa var(--prog, 0%), rgba(255,255,255,0.1) 0%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .progress-ring-inner {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--c-bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 600; color: var(--c-accent);
+    }
+
+    /* SCROLL AREA */
+    .app-body { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .screen { display: none; min-height: 100%; padding: 16px 16px calc(var(--nav-h) + 16px); }
+    .screen.active { display: block; }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      height: var(--nav-h);
+      background: rgba(10,22,35,0.97);
+      border-top: 1px solid var(--c-border);
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+      backdrop-filter: blur(20px);
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 3px; padding: 8px 4px; cursor: pointer; border: none;
+      background: transparent; color: var(--c-muted);
+      font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-item .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-item.active { color: var(--c-blue); }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--c-blue-dim);
+      border-radius: 12px;
+      padding: 4px 14px;
+    }
+
+    /* MORE DRAWER */
+    .more-drawer {
+      position: fixed; bottom: var(--nav-h); left: 0; right: 0; z-index: 30;
+      background: rgba(13,27,42,0.98); border-top: 1px solid var(--c-border);
+      transform: translateY(100%); transition: transform .3s ease;
+      padding: 12px 16px 20px; backdrop-filter: blur(20px);
+    }
+    .more-drawer.open { transform: translateY(0); }
+    .more-drawer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+    .more-item {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 12px 8px; border-radius: 14px; cursor: pointer;
+      background: var(--c-surface); border: 1px solid var(--c-border);
+      font-size: 11px; color: var(--c-muted); font-weight: 500;
+    }
+    .more-item .mi-icon { font-size: 22px; }
+    .drawer-handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); margin: 0 auto 12px; }
+    .overlay { position: fixed; inset: 0; z-index: 25; }
+
+    /* CARDS */
+    .card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    /* SECTION HEADER */
+    .screen-title { font-family:'DM Serif Display',serif; font-size:26px; color:#fff; margin-bottom:4px; }
+    .screen-sub { font-size:13px; color:var(--c-muted); margin-bottom:16px; }
+
+    /* FORM ELEMENTS */
+    .input {
+      width:100%; background:rgba(255,255,255,0.06); border:1.5px solid var(--c-border);
+      border-radius:12px; padding:12px 14px; color:var(--c-text);
+      font-family:'DM Sans',sans-serif; font-size:15px;
+      transition:border-color .2s;
+    }
+    .input:focus { outline:none; border-color:var(--c-blue); }
+    .input::placeholder { color:var(--c-muted); }
+    select.input option { background:#0f2744; }
+
+    /* BUTTONS */
+    .btn { padding:12px 20px; border-radius:12px; font-weight:600; font-size:14px; cursor:pointer; border:none; transition:all .18s; width:100%; text-align:center; display:block; }
+    .btn-primary { background:linear-gradient(135deg,#3b82f6,#1d4ed8); color:#fff; }
+    .btn-teal { background:linear-gradient(135deg,#14b8a6,#0d9488); color:#fff; }
+    .btn-rose { background:linear-gradient(135deg,#f43f5e,#be123c); color:#fff; }
+    .btn-green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; }
+    .btn-outline { background:transparent; border:1.5px solid var(--c-border); color:var(--c-accent); }
+    .btn + .btn { margin-top: 8px; }
+
+    /* STAT PILL */
+    .stat-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .stat-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:14px; padding:14px 12px; }
+    .stat-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--c-muted); margin-bottom:8px; }
+    .stat-val { font-size:22px; font-weight:700; font-family:'DM Serif Display',serif; }
+
+    /* PROGRESS BAR */
+    .prog-bar { height:6px; background:rgba(255,255,255,0.08); border-radius:99px; overflow:hidden; }
+    .prog-fill { height:100%; border-radius:99px; transition:width .4s; }
+
+    /* AUTH */
+    .auth-logo { text-align:center; padding:32px 0 24px; }
+    .auth-logo span { font-size:52px; }
+    .auth-logo h1 { font-family:'DM Serif Display',serif; font-size:32px; color:#fff; margin-top:8px; }
+    .auth-logo p { font-size:13px; color:var(--c-muted); margin-top:4px; }
+
+    /* MOOD GRID */
+    .mood-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    .mood-btn {
+      border:2px solid var(--c-border); border-radius:12px; padding:10px 4px;
+      text-align:center; background:transparent; cursor:pointer; transition:.18s;
+      color:var(--c-text);
+    }
+    .mood-btn.selected { border-color:var(--c-blue); background:var(--c-blue-dim); }
+    .mood-btn .me { font-size:22px; display:block; margin-bottom:4px; }
+    .mood-btn span:last-child { font-size:9px; color:var(--c-muted); display:block; }
+
+    /* ANXIETY BTNS */
+    .aq-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .aq-btn {
+      border:1.5px solid var(--c-border); border-radius:10px; padding:8px 4px;
+      font-size:11px; background:transparent; cursor:pointer; color:var(--c-text);
+      transition:.18s; text-align:center;
+    }
+    .aq-btn.sel { border-color:var(--c-blue); background:var(--c-blue-dim); }
+
+    /* BREATHING CIRCLE */
+    @keyframes breatheIn { 0%{transform:scale(1)} 100%{transform:scale(1.25)} }
+    @keyframes breatheHold { 0%,100%{transform:scale(1.25)} }
+    @keyframes breatheOut { 0%{transform:scale(1.25)} 100%{transform:scale(1)} }
+
+    #breathing-circle {
+      width:140px; height:140px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center; line-height:1.3; font-size:14px; font-weight:600;
+      background:linear-gradient(135deg,rgba(45,212,191,0.12),rgba(59,130,246,0.1));
+      border:2px solid rgba(45,212,191,0.4);
+      color:var(--c-text); margin:0 auto;
+    }
+    #breathing-circle.phase-inspire { animation:breatheIn 4s forwards ease-in-out; border-color:rgba(45,212,191,0.9); }
+    #breathing-circle.phase-hold    { animation:breatheHold 4s forwards ease-in-out; border-color:rgba(251,191,36,0.9); }
+    #breathing-circle.phase-expire  { animation:breatheOut 4s forwards ease-in-out; border-color:rgba(96,165,250,0.9); }
+
+    /* CYCLE DOTS */
+    .cycle-dots { display:flex; gap:8px; justify-content:center; margin:12px 0; }
+    .cdot { width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,0.12); transition:.3s; }
+    .cdot.done { background:#2dd4bf; }
+
+    /* SLEEP */
+    .sleep-box { border-radius:12px; padding:14px; margin-top:12px; border:1.5px solid; }
+    .sleep-ok   { border-color:rgba(34,197,94,.5); background:rgba(34,197,94,.07); color:#86efac; }
+    .sleep-warn { border-color:rgba(251,191,36,.5); background:rgba(251,191,36,.07); color:#fde68a; }
+    .sleep-bad  { border-color:rgba(251,113,133,.5); background:rgba(251,113,133,.07); color:#fca5a5; }
+
+    /* CHECK-IN SLIDER */
+    input[type=range] {
+      -webkit-appearance:none; width:100%; height:6px;
+      background:rgba(255,255,255,0.12); border-radius:99px; outline:none; cursor:pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+      background:var(--c-blue); box-shadow:0 0 8px rgba(96,165,250,0.5);
+    }
+
+    /* PROF CARDS */
+    .prof-grid { display:flex; flex-direction:column; gap:12px; }
+    .prof-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:16px; overflow:hidden; }
+    .prof-video { background:linear-gradient(135deg,#0f2744,#1e3a5f); height:100px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+    .prof-body { padding:14px; }
+    .prof-name { font-family:'DM Serif Display',serif; font-size:17px; color:#fff; }
+    .prof-crp { font-size:11px; color:var(--c-accent); font-weight:600; }
+    .prof-desc { font-size:12px; color:var(--c-muted); margin:6px 0 10px; }
+    .prof-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .prof-btns a { display:block; text-align:center; padding:9px; border-radius:10px; font-size:12px; font-weight:600; text-decoration:none; }
+
+    /* DISTRACTION */
+    #distraction-card {
+      background:linear-gradient(135deg,rgba(45,212,191,0.07),rgba(59,130,246,0.09));
+      border:1.5px solid rgba(96,165,250,0.22); border-radius:16px;
+      padding:24px 20px; text-align:center; margin-bottom:12px;
+      transition:.3s;
+    }
+    .filter-chips { display:flex; gap:8px; flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scrollbar-width:none; }
+    .filter-chips::-webkit-scrollbar { display:none; }
+    .chip { padding:6px 14px; border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; border:1.5px solid var(--c-border); background:transparent; color:var(--c-muted); }
+    .chip.active { background:var(--c-blue-dim); border-color:var(--c-blue); color:var(--c-accent); }
+
+    /* SOS */
+    .sos-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .sos-card { border:1.5px solid var(--c-border); border-radius:14px; padding:16px 12px; background:transparent; cursor:pointer; text-align:left; }
+    .sos-card h3 { font-size:14px; font-weight:600; color:#fff; margin-bottom:4px; }
+    .sos-card p { font-size:11px; color:var(--c-muted); }
+
+    /* MODAL */
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(6px); z-index:100; align-items:center; justify-content:center; padding:20px; }
+    .modal-bg.open { display:flex; }
+    .modal-box { background:linear-gradient(135deg,#0f2744,#0d1b2a); border:1px solid var(--c-border); border-radius:20px; padding:28px 24px; width:100%; max-width:340px; text-align:center; }
+    .modal-icon { font-size:44px; margin-bottom:12px; }
+    .modal-title { font-family:'DM Serif Display',serif; font-size:22px; color:#fff; margin-bottom:6px; }
+    .modal-msg { font-size:13px; color:var(--c-muted); margin-bottom:20px; }
+
+    /* ALERT BOX */
+    .alert-box { border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+    .alert-amber { background:linear-gradient(135deg,rgba(251,191,36,.09),rgba(244,63,94,.07)); border:1.5px solid rgba(251,191,36,.4); }
+
+    .hidden { display:none !important; }
+    .label { font-size:13px; font-weight:600; color:#fff; margin-bottom:8px; display:block; }
+    .mt8 { margin-top:8px; }
+    .mt12 { margin-top:12px; }
+    .mt16 { margin-top:16px; }
+    .section-sep { height:1px; background:var(--c-border); margin:16px 0; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeUp .35s ease-out both; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="app-logo">🧠</div>
+    <div>
+      <div class="app-title">NEWMIND</div>
+      <div class="app-subtitle">Saúde Mental</div>
+    </div>
+    <div class="header-right">
+      <div id="progress-ring" class="progress-ring hidden" style="--prog:0%">
+        <div class="progress-ring-inner"><span id="prog-label">0%</span></div>
+      </div>
+      <button id="avatar-btn" class="avatar-btn" onclick="handleAvatarClick()">👤</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="app-body" id="app-body">
+
+    <!-- AUTH -->
+    <div id="screen-auth" class="screen active">
+      <div class="auth-logo fade-up">
+        <span>🧠</span>
+        <h1>NEWMIND</h1>
+        <p>Sua jornada para melhor saúde mental</p>
+      </div>
+      <div id="login-view" class="fade-up">
+        <div class="card">
+          <h2 style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:4px;">Bem-vindo de volta</h2>
+          <p style="font-size:12px;color:var(--c-muted);margin-bottom:16px;">Faça login para continuar sua jornada</p>
+          <form id="login-form">
+            <label class="label">Email</label>
+            <input id="login-email" type="email" placeholder="seu@email.com" class="input" style="margin-bottom:10px;">
+            <label class="label mt8">Senha</label>
+            <input id="login-password" type="password" placeholder="••••••••" class="input" style="margin-bottom:14px;">
+            <button type="submit" class="btn btn-primary">Entrar</button>
+          </form>
+          <p style="text-align:center;font-size:12px;color:var(--c-muted);margin-top:12px;">Não tem conta? <button type="button" id="to-signup" style="background:none;border:none;color:var(--c-accent);font-weight:600;font-size:12px;cursor:pointer;text-decoration:underline;">Cadastre-se</button></p>
+        </div>
+      </div>
+      <div id="signup-view" class="fade-up hidden">
+        <div class="card">
+          <h2 style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:4px;">Crie sua conta</h2>
+          <p style="font-size:12px;color:var(--c-muted);margin-bottom:16px;">Comece sua jornada pela saúde mental</p>
+          <form id="signup-form">
+            <label class="label">Nome</label>
+            <input id="su-name" type="text" placeholder="Seu nome" class="input" style="margin-bottom:10px;">
+            <label class="label mt8">Email</label>
+            <input id="su-email" type="email" placeholder="seu@email.com" class="input" style="margin-bottom:10px;">
+            <label class="label mt8">Senha</label>
+            <input id="su-pw" type="password" placeholder="••••••••" class="input" style="margin-bottom:10px;">
+            <label class="label mt8">Confirmar senha</label>
+            <input id="su-cf" type="password" placeholder="••••••••" class="input" style="margin-bottom:14px;">
+            <button type="submit" class="btn btn-primary">Criar conta</button>
+          </form>
+          <p style="text-align:center;font-size:12px;color:var(--c-muted);margin-top:12px;">Já tem conta? <button type="button" id="to-login" style="background:none;border:none;color:var(--c-accent);font-weight:600;font-size:12px;cursor:pointer;text-decoration:underline;">Entre aqui</button></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="screen-dashboard" class="screen hidden">
+      <p class="screen-title fade-up" id="dash-greeting">Olá! 👋</p>
+      <p class="screen-sub fade-up">Acompanhe seu bem-estar mental</p>
+
+      <div id="dash-prof-alert" class="alert-box alert-amber hidden fade-up">
+        <p style="font-size:13px;font-weight:600;color:#fbbf24;margin-bottom:4px;">🌻 Atenção ao seu bem-estar</p>
+        <p style="font-size:12px;color:var(--c-muted);">Seus check-ins indicam um período desafiador. <button onclick="goTo('profissionais')" style="background:none;border:none;color:#fbbf24;font-weight:600;font-size:12px;cursor:pointer;text-decoration:underline;">Ver profissionais →</button></p>
+      </div>
+
+      <div class="stat-row fade-up">
+        <div class="stat-card">
+          <div class="stat-label">Meu Humor</div>
+          <div style="font-size:32px;" id="d-mood-emoji">😊</div>
+          <div style="font-size:12px;color:var(--c-accent);margin-top:4px;" id="d-mood-text">Bom</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ansiedade</div>
+          <div class="stat-val" style="color:var(--c-rose);" id="d-anxiety-val">5/10</div>
+          <div class="prog-bar mt8"><div id="d-anxiety-bar" class="prog-fill" style="width:50%;background:linear-gradient(90deg,#fb7185,#f43f5e)"></div></div>
+        </div>
+      </div>
+      <div class="stat-row fade-up">
+        <div class="stat-card">
+          <div class="stat-label">Sono</div>
+          <div style="font-size:28px;" id="d-sleep-emoji">😴</div>
+          <div style="font-size:12px;color:#93c5fd;margin-top:4px;" id="d-sleep-text">Regular</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Registros</div>
+          <div class="stat-val" style="color:var(--c-accent);" id="d-records">0</div>
+          <div style="font-size:10px;color:var(--c-muted);margin-top:4px;">entradas</div>
+        </div>
+      </div>
+
+      <div class="card fade-up" style="background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(45,212,191,0.06))">
+        <p style="font-size:12px;font-weight:600;color:var(--c-muted);margin-bottom:10px;">AÇÕES RÁPIDAS</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-primary" style="font-size:13px;" onclick="goTo('wellness')">🧘 Meditar</button>
+          <button class="btn btn-teal" style="font-size:13px;" onclick="goTo('wellness')">🌬️ Respirar</button>
+          <button class="btn btn-outline" style="font-size:13px;" onclick="goTo('monitor')">📝 Registrar</button>
+          <button class="btn btn-outline" style="font-size:13px;" onclick="goTo('checkin')">📅 Check-in</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONITOR -->
+    <div id="screen-monitor" class="screen hidden">
+      <p class="screen-title fade-up">📝 Monitor</p>
+      <p class="screen-sub fade-up">Registre como você está hoje</p>
+      <form id="monitor-form">
+        <div class="card fade-up">
+          <label class="label">Como você se sente?</label>
+          <input type="hidden" id="mood-input" value="bom">
+          <div class="mood-grid">
+            <button type="button" class="mood-btn" data-v="muito ruim"><span class="me">😭</span><span>Muito ruim</span></button>
+            <button type="button" class="mood-btn" data-v="ruim"><span class="me">😢</span><span>Ruim</span></button>
+            <button type="button" class="mood-btn" data-v="neutro"><span class="me">😐</span><span>Neutro</span></button>
+            <button type="button" class="mood-btn selected" data-v="bom"><span class="me">🙂</span><span>Bom</span></button>
+            <button type="button" class="mood-btn" data-v="excelente"><span class="me">😄</span><span>Ótimo</span></button>
+          </div>
+        </div>
+
+        <div class="card fade-up" style="background:rgba(59,130,246,0.04)">
+          <label class="label">🧠 Questionário de Ansiedade</label>
+          <input type="hidden" id="anxiety-input" value="0">
+          <div id="anxiety-questions">
+            <div style="margin-bottom:14px;">
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">1. Você se sente nervoso ou inquieto?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq1" data-s="0">Nunca</button>
+                <button type="button" class="aq-btn aq1" data-s="3">Às vezes</button>
+                <button type="button" class="aq-btn aq1" data-s="6">Frequente</button>
+                <button type="button" class="aq-btn aq1" data-s="10">Muito freq.</button>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">2. Dificuldade em controlar preocupações?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq2" data-s="0">Não</button>
+                <button type="button" class="aq-btn aq2" data-s="3">Um pouco</button>
+                <button type="button" class="aq-btn aq2" data-s="6">Bastante</button>
+                <button type="button" class="aq-btn aq2" data-s="10">Completamente</button>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">3. Taquicardia ou falta de ar?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq3" data-s="0">Nunca</button>
+                <button type="button" class="aq-btn aq3" data-s="3">Raramente</button>
+                <button type="button" class="aq-btn aq3" data-s="6">Às vezes</button>
+                <button type="button" class="aq-btn aq3" data-s="10">Sempre</button>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">4. Problemas para dormir?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq4" data-s="0">Nenhum</button>
+                <button type="button" class="aq-btn aq4" data-s="3">Leve</button>
+                <button type="button" class="aq-btn aq4" data-s="6">Moderado</button>
+                <button type="button" class="aq-btn aq4" data-s="10">Severo</button>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">5. Evita situações por medo?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq5" data-s="0">Nunca</button>
+                <button type="button" class="aq-btn aq5" data-s="3">Algumas vezes</button>
+                <button type="button" class="aq-btn aq5" data-s="6">Frequente</button>
+                <button type="button" class="aq-btn aq5" data-s="10">Sempre</button>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">6. Tensão muscular ou rigidez?</p>
+              <div class="aq-row">
+                <button type="button" class="aq-btn aq6" data-s="0">Nunca</button>
+                <button type="button" class="aq-btn aq6" data-s="3">Às vezes</button>
+                <button type="button" class="aq-btn aq6" data-s="6">Frequente</button>
+                <button type="button" class="aq-btn aq6" data-s="10">Sempre</button>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(0,0,0,0.25);border:1px solid var(--c-border)">
+            <p style="font-size:11px;color:var(--c-muted);margin-bottom:6px;">Nível calculado:</p>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="prog-bar" style="flex:1"><div id="aq-bar-fill" class="prog-fill" style="width:0%;background:linear-gradient(90deg,#22c55e,#f43f5e)"></div></div>
+              <span id="aq-val" style="font-size:18px;font-weight:700;color:var(--c-rose);min-width:36px;text-align:right">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card fade-up">
+          <label class="label">Qualidade do sono</label>
+          <select id="sleep-input" class="input">
+            <option value="">Selecione...</option>
+            <option value="muito ruim">Muito Ruim</option>
+            <option value="ruim">Ruim</option>
+            <option value="regular">Regular</option>
+            <option value="bom">Bom</option>
+            <option value="excelente">Excelente</option>
+          </select>
+          <label class="label mt12">Notas (opcional)</label>
+          <textarea id="notes-input" class="input" style="height:80px;resize:none;margin-top:0;" placeholder="Escreva seus pensamentos..."></textarea>
+          <button type="submit" class="btn btn-primary mt12">💾 Salvar Progresso</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- SONO -->
+    <div id="screen-sono" class="screen hidden">
+      <p class="screen-title fade-up">🌙 Sono</p>
+      <p class="screen-sub fade-up">Analise a qualidade do seu descanso</p>
+      <div class="card fade-up">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label class="label">🕙 Dormiu</label>
+            <input type="time" id="sleep-start" class="input" value="23:00">
+          </div>
+          <div>
+            <label class="label">☀️ Acordou</label>
+            <input type="time" id="sleep-end" class="input" value="07:00">
+          </div>
+        </div>
+        <label class="label">📅 Data</label>
+        <input type="date" id="sleep-date" class="input" style="margin-bottom:12px;">
+        <button id="calc-sleep-btn" class="btn btn-primary">🔍 Analisar Meu Sono</button>
+        <div id="sleep-result"></div>
+      </div>
+      <div class="card fade-up mt12">
+        <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;">📊 Histórico</p>
+        <div id="sleep-history"><p style="font-size:12px;color:var(--c-muted);text-align:center;padding:12px 0;">Nenhum registro ainda.</p></div>
+      </div>
+      <div class="card fade-up mt12" style="border-color:rgba(45,212,191,0.3)">
+        <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;">💡 Dicas de Higiene do Sono</p>
+        <div style="display:grid;gap:8px;">
+          <div style="padding:10px 12px;border-radius:10px;background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.2)"><p style="font-size:12px;font-weight:600;color:var(--c-teal);">🕐 Horário regular</p><p style="font-size:11px;color:var(--c-muted);">Durma e acorde sempre no mesmo horário, inclusive fins de semana.</p></div>
+          <div style="padding:10px 12px;border-radius:10px;background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.2)"><p style="font-size:12px;font-weight:600;color:var(--c-teal);">📵 Sem telas</p><p style="font-size:11px;color:var(--c-muted);">Evite celular e TV pelo menos 1h antes de dormir.</p></div>
+          <div style="padding:10px 12px;border-radius:10px;background:rgba(45,212,191,0.06);border:1px solid rgba(45,212,191,0.2)"><p style="font-size:12px;font-weight:600;color:var(--c-teal);">☕ Evite cafeína</p><p style="font-size:11px;color:var(--c-muted);">Não consuma cafeína depois das 14h.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEM-ESTAR -->
+    <div id="screen-wellness" class="screen hidden">
+      <p class="screen-title fade-up">🧘 Bem-estar</p>
+      <p class="screen-sub fade-up">Ferramentas para acalmar sua mente</p>
+
+      <div class="card fade-up">
+        <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;">🌬️ Respiração 4-4-4</h3>
+        <p style="font-size:12px;color:var(--c-muted);margin-bottom:14px;">3 ciclos: Inspire 4s → Segure 4s → Expire 4s</p>
+        <div style="text-align:center;">
+          <p id="breath-phase-label" style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--c-teal);min-height:16px;margin-bottom:10px;"></p>
+          <div id="breathing-circle">Pronto?</div>
+          <div id="breathing-timer" style="font-size:48px;font-weight:700;font-family:'DM Serif Display',serif;color:var(--c-teal);min-height:60px;display:flex;align-items:center;justify-content:center;margin:8px 0;">-</div>
+          <div class="cycle-dots">
+            <div class="cdot" id="bc-1"></div>
+            <div class="cdot" id="bc-2"></div>
+            <div class="cdot" id="bc-3"></div>
+          </div>
+        </div>
+        <button id="breathing-btn" class="btn btn-teal">▶ Iniciar Exercício</button>
+        <button id="breathing-stop-btn" class="btn btn-rose hidden">⏹ Parar</button>
+      </div>
+
+      <div class="card fade-up mt12">
+        <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;">🧘 Meditação Guiada</h3>
+        <p style="font-size:12px;color:var(--c-muted);margin-bottom:12px;">5 minutos de tranquilidade para você</p>
+        <div id="meditation-timer" style="font-size:40px;font-weight:700;font-family:'DM Serif Display',serif;color:var(--c-accent);text-align:center;margin-bottom:12px;">-</div>
+        <button id="meditation-btn" class="btn btn-primary">Iniciar Meditação</button>
+        <button id="meditation-stop-btn" class="btn btn-rose hidden">⏹️ Parar</button>
+      </div>
+
+      <div class="card fade-up mt12">
+        <h3 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:8px;">💝 Prática de Gratidão</h3>
+        <textarea id="gratitude-input" class="input" style="height:70px;resize:none;margin-bottom:10px;" placeholder="O que você é grato hoje?"></textarea>
+        <button id="gratitude-btn" class="btn btn-primary">Registrar Gratidão</button>
+      </div>
+
+      <div class="card fade-up mt12">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <h3 style="font-size:16px;font-weight:600;color:#fff;">🎵 Sons Relaxantes</h3>
+          <button id="toggle-sounds-btn" class="btn btn-outline" style="width:auto;padding:6px 12px;font-size:12px;">Ver Sons</button>
+        </div>
+        <div id="sounds-container" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--c-border);">
+            <div style="display:flex;gap:10px;align-items:center;"><span style="font-size:24px;">🌊</span><div><p style="font-size:13px;font-weight:600;color:#fff;">Ruído Marrom</p><p style="font-size:11px;color:var(--c-muted);">Sons calmantes</p></div></div>
+            <button class="relaxing-sound-btn btn btn-teal" data-sound="ocean" style="width:auto;padding:7px 12px;font-size:12px;">Ouvir</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--c-border);">
+            <div style="display:flex;gap:10px;align-items:center;"><span style="font-size:24px;">⛈️</span><div><p style="font-size:13px;font-weight:600;color:#fff;">Trovoada</p><p style="font-size:11px;color:var(--c-muted);">Som atmosférico</p></div></div>
+            <button class="relaxing-sound-btn btn btn-teal" data-sound="thunder" style="width:auto;padding:7px 12px;font-size:12px;">Ouvir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-up mt12">
+        <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;">📋 Últimos Registros</p>
+        <div id="recent-entries"><p style="font-size:12px;color:var(--c-muted);text-align:center;padding:12px 0;">Nenhum registro ainda.</p></div>
+      </div>
+    </div>
+
+    <!-- CHECK-IN -->
+    <div id="screen-checkin" class="screen hidden">
+      <p class="screen-title fade-up">📅 Check-in</p>
+      <p class="screen-sub fade-up">Avalie como você está este mês</p>
+      <div class="card fade-up">
+        <form id="checkin-form">
+          <div style="margin-bottom:16px;">
+            <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;">1. Humor geral este mês</p>
+            <p style="font-size:11px;color:var(--c-muted);margin-bottom:8px;">1 = muito ruim · 5 = excelente</p>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11px;color:var(--c-muted);">1</span>
+              <input type="range" id="ci-humor" min="1" max="5" value="3" style="flex:1;">
+              <span style="font-size:11px;color:var(--c-muted);">5</span>
+              <span id="ci-humor-val" style="font-size:15px;font-weight:700;color:var(--c-accent);min-width:18px;text-align:center;">3</span>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;">2. Nível de ansiedade</p>
+            <p style="font-size:11px;color:var(--c-muted);margin-bottom:8px;">1 = nenhuma · 5 = intensa</p>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11px;color:var(--c-muted);">1</span>
+              <input type="range" id="ci-ansiedade" min="1" max="5" value="3" style="flex:1;">
+              <span style="font-size:11px;color:var(--c-muted);">5</span>
+              <span id="ci-ansiedade-val" style="font-size:15px;font-weight:700;color:var(--c-rose);min-width:18px;text-align:center;">3</span>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px;">3. Disposição e energia</p>
+            <p style="font-size:11px;color:var(--c-muted);margin-bottom:8px;">1 = exausto · 5 = cheio de energia</p>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:11px;color:var(--c-muted);">1</span>
+              <input type="range" id="ci-disposicao" min="1" max="5" value="3" style="flex:1;">
+              <span style="font-size:11px;color:var(--c-muted);">5</span>
+              <span id="ci-disposicao-val" style="font-size:15px;font-weight:700;color:var(--c-teal);min-width:18px;text-align:center;">3</span>
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:8px;">4. Conseguiu dormir bem?</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <button type="button" class="ci-sleep-opt aq-btn" data-val="1">😴 Raramente</button>
+              <button type="button" class="ci-sleep-opt aq-btn" data-val="3">😐 Às vezes</button>
+              <button type="button" class="ci-sleep-opt aq-btn" data-val="5">😌 Sempre</button>
+            </div>
+            <input type="hidden" id="ci-sono" value="3">
+          </div>
+          <div style="margin-bottom:16px;">
+            <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:8px;">5. Sentiu-se socialmente conectado?</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <button type="button" class="ci-social-opt aq-btn" data-val="1">😞 Isolado</button>
+              <button type="button" class="ci-social-opt aq-btn" data-val="3">🤝 Neutro</button>
+              <button type="button" class="ci-social-opt aq-btn" data-val="5">🌟 Conectado</button>
+            </div>
+            <input type="hidden" id="ci-social" value="3">
+          </div>
+          <button type="submit" class="btn btn-primary">📊 Ver Minha Avaliação</button>
+        </form>
+        <div id="checkin-result" class="hidden mt16"></div>
+      </div>
+      <div class="card fade-up mt12">
+        <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;">📈 Histórico de Check-ins</p>
+        <div id="checkin-history"><p style="font-size:12px;color:var(--c-muted);text-align:center;padding:12px 0;">Nenhum check-in registrado.</p></div>
+      </div>
+    </div>
+
+    <!-- PROFISSIONAIS -->
+    <div id="screen-profissionais" class="screen hidden">
+      <p class="screen-title fade-up">👩‍⚕️ Profissionais</p>
+      <p class="screen-sub fade-up">Psicólogos em São Domingos do MA</p>
+      <div class="prof-grid fade-up">
+        <div class="prof-card">
+          <div class="prof-video"><span style="font-size:28px;">🎬</span><span style="font-size:11px;color:var(--c-muted);">Vídeo em breve</span></div>
+          <div class="prof-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+              <div><div class="prof-name">Dra. Ana Beatriz Lima</div><div class="prof-crp">Psicóloga Clínica · CRP 11/12345</div></div>
+              <span style="font-size:20px;">🌸</span>
+            </div>
+            <p class="prof-desc">Especialista em ansiedade, depressão e terapia cognitivo-comportamental. 8 anos de experiência.</p>
+            <div class="prof-btns">
+              <a href="https://wa.me/5598999991111" target="_blank" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;">💬 WhatsApp</a>
+              <a href="tel:+5598999991111" style="border:1.5px solid var(--c-border);color:var(--c-accent);">📞 Ligar</a>
+            </div>
+          </div>
+        </div>
+        <div class="prof-card">
+          <div class="prof-video"><span style="font-size:28px;">🎬</span><span style="font-size:11px;color:var(--c-muted);">Vídeo em breve</span></div>
+          <div class="prof-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+              <div><div class="prof-name">Dr. Carlos Mendes</div><div class="prof-crp">Psicólogo · CRP 11/67890</div></div>
+              <span style="font-size:20px;">🌿</span>
+            </div>
+            <p class="prof-desc">Foco em saúde mental masculina, trauma e burnout. Abordagem humanista e integrativa.</p>
+            <div class="prof-btns">
+              <a href="https://wa.me/5598999992222" target="_blank" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;">💬 WhatsApp</a>
+              <a href="tel:+5598999992222" style="border:1.5px solid var(--c-border);color:var(--c-accent);">📞 Ligar</a>
+            </div>
+          </div>
+        </div>
+        <div class="prof-card">
+          <div class="prof-video"><span style="font-size:28px;">🎬</span><span style="font-size:11px;color:var(--c-muted);">Vídeo em breve</span></div>
+          <div class="prof-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+              <div><div class="prof-name">Dra. Fernanda Rocha</div><div class="prof-crp">Psicóloga Infantil · CRP 11/54321</div></div>
+              <span style="font-size:20px;">🦋</span>
+            </div>
+            <p class="prof-desc">Especialista em psicologia infantil e adolescência. 12 anos de prática clínica.</p>
+            <div class="prof-btns">
+              <a href="https://wa.me/5598999993333" target="_blank" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;">💬 WhatsApp</a>
+              <a href="tel:+5598999993333" style="border:1.5px solid var(--c-border);color:var(--c-accent);">📞 Ligar</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card fade-up mt12" style="border-color:rgba(45,212,191,0.3);background:rgba(45,212,191,0.05);">
+        <p style="font-size:12px;font-weight:600;color:var(--c-teal);">📌 Para profissionais</p>
+        <p style="font-size:11px;color:var(--c-muted);margin-top:4px;">Você é psicólogo(a) em São Domingos do MA e quer aparecer aqui? Entre em contato.</p>
+      </div>
+    </div>
+
+    <!-- DISTRAÇÕES -->
+    <div id="screen-distracao" class="screen hidden">
+      <p class="screen-title fade-up">🎯 Distrações</p>
+      <p class="screen-sub fade-up">Pequenas gentilezas para momentos difíceis</p>
+      <div class="filter-chips fade-up">
+        <button class="chip active" data-cat="all">Todas</button>
+        <button class="chip" data-cat="corpo">🏃 Corpo</button>
+        <button class="chip" data-cat="mente">🧠 Mente</button>
+        <button class="chip" data-cat="criatividade">🎨 Criatividade</button>
+        <button class="chip" data-cat="social">💬 Social</button>
+        <button class="chip" data-cat="respiracao">🌬️ Respiração</button>
+      </div>
+      <div id="distraction-card" class="fade-up">
+        <div id="di-icon" style="font-size:44px;margin-bottom:10px;">🌱</div>
+        <h3 id="di-title" style="font-family:'DM Serif Display',serif;font-size:20px;color:#fff;margin-bottom:8px;">Carregando...</h3>
+        <p id="di-desc" style="font-size:13px;color:var(--c-muted);margin-bottom:6px;"></p>
+        <p id="di-dur" style="font-size:12px;font-weight:600;color:var(--c-teal);"></p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px;" class="fade-up">
+        <button id="new-distraction-btn" class="btn btn-primary" style="">✨ Nova Sugestão</button>
+        <button id="save-distraction-btn" class="btn btn-outline" style="width:auto;padding:12px 16px;">🔖</button>
+      </div>
+      <div class="card fade-up">
+        <p style="font-size:13px;font-weight:600;color:#fff;margin-bottom:10px;">🔖 Sugestões Salvas</p>
+        <div id="saved-distractions"><p style="font-size:12px;color:var(--c-muted);text-align:center;padding:10px 0;">Nenhuma sugestão salva.</p></div>
+      </div>
+    </div>
+
+    <!-- SOS -->
+    <div id="screen-emergency" class="screen hidden">
+      <p class="screen-title fade-up" style="color:var(--c-rose);">🛟 Kit SOS</p>
+      <p class="screen-sub fade-up">Se você está em crise, use estas técnicas agora</p>
+      <div class="sos-grid fade-up">
+        <div class="sos-card"><h3>🌬️ Respiração 4-4-4</h3><p>Acalma o sistema nervoso</p></div>
+        <div class="sos-card"><h3>🌍 Técnica 5-4-3-2-1</h3><p>Conecte-se ao presente</p></div>
+        <div class="sos-card"><h3>💪 Relaxamento Muscular</h3><p>Libere tensão progressivamente</p></div>
+        <div class="sos-card"><h3>💧 Água Gelada</h3><p>Estimule calma com água fria no rosto</p></div>
+      </div>
+      <div class="card fade-up" style="background:rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.35);">
+        <p style="font-size:14px;font-weight:600;color:var(--c-rose);">⚠️ Se você está em risco imediato:</p>
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(244,63,94,0.07);">
+          <p style="font-size:15px;font-weight:700;color:#fff;text-align:center;margin-bottom:4px;">📞 CVV: 188</p>
+          <p style="font-size:11px;color:rgba(251,113,133,0.85);text-align:center;">Disponível 24h, gratuito</p>
+        </div>
+        <a href="tel:188" class="btn btn-rose mt12" style="margin-top:10px;text-decoration:none;display:block;">Ligar para o CVV agora</a>
+        <p style="font-size:11px;color:rgba(251,113,133,0.7);text-align:center;margin-top:8px;">Ou procure o pronto-socorro mais próximo</p>
+      </div>
+    </div>
+
+  </div><!-- end app-body -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="dashboard" onclick="goTo('dashboard')">
+      <div class="nav-icon-wrap"><span class="nav-icon">📊</span></div>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" data-screen="monitor" onclick="goTo('monitor')">
+      <div class="nav-icon-wrap"><span class="nav-icon">📝</span></div>
+      <span>Monitor</span>
+    </button>
+    <button class="nav-item" data-screen="wellness" onclick="goTo('wellness')">
+      <div class="nav-icon-wrap"><span class="nav-icon">🧘</span></div>
+      <span>Bem-estar</span>
+    </button>
+    <button class="nav-item" data-screen="emergency" onclick="goTo('emergency')">
+      <div class="nav-icon-wrap"><span class="nav-icon">🛟</span></div>
+      <span>SOS</span>
+    </button>
+    <button class="nav-item" id="more-btn" onclick="toggleMore()">
+      <div class="nav-icon-wrap"><span class="nav-icon">⋯</span></div>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+</div><!-- end app-shell -->
+
+<!-- MORE DRAWER -->
+<div id="more-drawer" class="more-drawer">
+  <div class="drawer-handle"></div>
+  <p style="font-size:11px;font-weight:600;color:var(--c-muted);letter-spacing:.06em;margin-bottom:8px;">MAIS OPÇÕES</p>
+  <div class="more-drawer-grid">
+    <button class="more-item" onclick="goTo('sono');closeMore()"><span class="mi-icon">🌙</span>Sono</button>
+    <button class="more-item" onclick="goTo('checkin');closeMore()"><span class="mi-icon">📅</span>Check-in</button>
+    <button class="more-item" onclick="goTo('profissionais');closeMore()"><span class="mi-icon">👩‍⚕️</span>Profis.</button>
+    <button class="more-item" onclick="goTo('distracao');closeMore()"><span class="mi-icon">🎯</span>Distrações</button>
+  </div>
+</div>
+<div id="overlay" class="overlay hidden" onclick="closeMore()"></div>
+
+<!-- MODAL -->
+<div id="modal" class="modal-bg">
+  <div class="modal-box">
+    <div id="modal-icon" class="modal-icon">✅</div>
+    <div id="modal-title" class="modal-title">Sucesso!</div>
+    <p id="modal-msg" class="modal-msg">Ação concluída</p>
+    <button onclick="closeModal()" class="btn btn-primary">Fechar</button>
+  </div>
+</div>
+
+<script>
+let allRecords = [];
+let isAuth = false;
+let currentFilter = 'all';
+let currentDistraction = null;
+let savedDistractions = JSON.parse(localStorage.getItem('nm_saved_dist') || '[]');
+let sleepHistory = JSON.parse(localStorage.getItem('nm_sleep_hist') || '[]');
+let checkinHistory = JSON.parse(localStorage.getItem('nm_checkin_hist') || '[]');
+let breathInterval = null, medIv = null, audioCtx = null, currentSrc = null;
+const SCREENS_PROTECTED = ['dashboard','monitor','sono','wellness','checkin','profissionais','distracao','emergency'];
+
+const distractions = [
+  {icon:'🌬️',title:'Respiração Box',desc:'Inspire 4s, segure 4s, expire 4s, segure 4s. Repita 4 vezes.',duration:'⏱ 2 min',cat:'respiracao'},
+  {icon:'🎵',title:'Ouça sua música favorita',desc:'Coloque aquela música que te faz sorrir. Apenas escute.',duration:'⏱ 3–5 min',cat:'mente'},
+  {icon:'✏️',title:'Faça um desenho rápido',desc:'Não precisa ser bonito! Desenhe o que você vê agora.',duration:'⏱ 5 min',cat:'criatividade'},
+  {icon:'🚶',title:'Caminhe pelo ambiente',desc:'Levante-se e dê uma volta. Sinta o chão sob seus pés.',duration:'⏱ 5 min',cat:'corpo'},
+  {icon:'💧',title:"Beba um copo d'água devagar",desc:'Beba lentamente, prestando atenção na temperatura.',duration:'⏱ 1 min',cat:'mente'},
+  {icon:'📝',title:'Liste 3 coisas boas de hoje',desc:'Não precisam ser grandes feitos. Escreva onde quiser.',duration:'⏱ 2 min',cat:'mente'},
+  {icon:'🤸',title:'Alongamento rápido',desc:'Estique os braços, role o pescoço, solte a tensão.',duration:'⏱ 3 min',cat:'corpo'},
+  {icon:'🌟',title:'Técnica 5-4-3-2-1',desc:'5 coisas que vê, 4 que toca, 3 que ouve, 2 que cheira, 1 que prova.',duration:'⏱ 2 min',cat:'mente'},
+  {icon:'💃',title:'Dance por uma música',desc:'Coloque uma música animada e dance do jeito que quiser!',duration:'⏱ 3 min',cat:'corpo'},
+];
+
+function init() {
+  document.getElementById('sleep-date').valueAsDate = new Date();
+  setupForms();
+  const u = localStorage.getItem('nm_user');
+  if(u) { isAuth=true; onLogin(JSON.parse(u)); }
+  else showAuth();
+  showDistraction(); renderSleepHistory(); renderCheckinHistory(); renderSavedDistractions();
+}
+
+function setupForms() {
+  document.getElementById('login-form').addEventListener('submit', e => { e.preventDefault(); handleLogin(); });
+  document.getElementById('signup-form').addEventListener('submit', e => { e.preventDefault(); handleSignup(); });
+  document.getElementById('to-signup').addEventListener('click', () => { document.getElementById('login-view').classList.add('hidden'); document.getElementById('signup-view').classList.remove('hidden'); });
+  document.getElementById('to-login').addEventListener('click', () => { document.getElementById('signup-view').classList.add('hidden'); document.getElementById('login-view').classList.remove('hidden'); });
+  document.getElementById('monitor-form').addEventListener('submit', e => { e.preventDefault(); handleMonitor(); });
+  document.querySelectorAll('.mood-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.mood-btn').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+    document.getElementById('mood-input').value = b.dataset.v;
+  }));
+  for(let i=1;i<=6;i++) document.querySelectorAll(`.aq${i}`).forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll(`.aq${i}`).forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); calcAnxiety();
+  }));
+  ['humor','ansiedade','disposicao'].forEach(id => {
+    const el = document.getElementById(`ci-${id}`), val = document.getElementById(`ci-${id}-val`);
+    el.addEventListener('input', () => val.textContent = el.value);
+  });
+  document.querySelectorAll('.ci-sleep-opt').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ci-sleep-opt').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); document.getElementById('ci-sono').value = b.dataset.val;
+  }));
+  document.querySelectorAll('.ci-social-opt').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ci-social-opt').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); document.getElementById('ci-social').value = b.dataset.val;
+  }));
+  document.getElementById('checkin-form').addEventListener('submit', e => { e.preventDefault(); handleCheckin(); });
+  document.getElementById('calc-sleep-btn').addEventListener('click', calcSleep);
+  document.getElementById('breathing-btn').addEventListener('click', startBreathing);
+  document.getElementById('breathing-stop-btn').addEventListener('click', stopBreathing);
+  document.getElementById('meditation-btn').addEventListener('click', startMeditation);
+  document.getElementById('meditation-stop-btn').addEventListener('click', stopMeditation);
+  document.getElementById('gratitude-btn').addEventListener('click', () => { document.getElementById('gratitude-input').value=''; showModal('💝','Gratidão Registrada!','Obrigado por praticar gratidão!'); });
+  document.getElementById('toggle-sounds-btn').addEventListener('click', toggleSounds);
+  document.querySelectorAll('.relaxing-sound-btn').forEach(b => b.addEventListener('click', playSound));
+  document.getElementById('new-distraction-btn').addEventListener('click', showDistraction);
+  document.getElementById('save-distraction-btn').addEventListener('click', saveDistraction);
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); currentFilter = b.dataset.cat; showDistraction();
+  }));
+}
+
+function showAuth() { setScreen('auth'); document.querySelector('.bottom-nav').style.display='none'; }
+
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showModal('⚠️','Email inválido','Insira um email válido'); return; }
+  isAuth = true;
+  localStorage.setItem('nm_user', JSON.stringify({email}));
+  showModal('✅','Login realizado!','Bem-vindo de volta!');
+  setTimeout(() => { onLogin({email}); closeModal(); }, 1100);
+}
+
+function handleSignup() {
+  const name=document.getElementById('su-name').value, email=document.getElementById('su-email').value,
+        pw=document.getElementById('su-pw').value, cf=document.getElementById('su-cf').value;
+  if(!name||!email||!pw||!cf) { showModal('⚠️','Campos obrigatórios','Preencha todos os campos'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showModal('⚠️','Email inválido','Insira um email válido'); return; }
+  if(pw!==cf) { showModal('⚠️','Senhas diferentes','As senhas não conferem'); return; }
+  isAuth = true;
+  localStorage.setItem('nm_user', JSON.stringify({name, email}));
+  showModal('🎉','Conta criada!','Bem-vindo à NEWMIND!');
+  setTimeout(() => { onLogin({name, email}); closeModal(); }, 1100);
+}
+
+function onLogin(user) {
+  const name = user.name || user.email?.split('@')[0] || 'Usuário';
+  document.getElementById('dash-greeting').textContent = `Olá, ${name}! 👋`;
+  document.querySelector('.bottom-nav').style.display='flex';
+  setScreen('dashboard');
+  updateNavActive('dashboard');
+  document.getElementById('progress-ring').classList.remove('hidden');
+  checkProfAlert();
+}
+
+function handleAvatarClick() {
+  if(!isAuth) return;
+  localStorage.removeItem('nm_user');
+  isAuth = false;
+  document.getElementById('progress-ring').classList.add('hidden');
+  showAuth();
+  showModal('👋','Desconectado','Até logo!');
+}
+
+function goTo(screen) {
+  if(!isAuth && SCREENS_PROTECTED.includes(screen)) { showModal('🔐','Acesso restrito','Faça login primeiro'); return; }
+  setScreen(screen); updateNavActive(screen);
+  document.getElementById('app-body').scrollTop = 0;
+}
+
+function setScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const s = document.getElementById(`screen-${name}`);
+  if(s) s.classList.add('active');
+}
+
+function updateNavActive(name) {
+  document.querySelectorAll('.nav-item').forEach(b => { b.classList.remove('active'); });
+  const btn = document.querySelector(`.nav-item[data-screen="${name}"]`);
+  if(btn) btn.classList.add('active');
+}
+
+function toggleMore() {
+  document.getElementById('more-drawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('hidden');
+}
+function closeMore() { document.getElementById('more-drawer').classList.remove('open'); document.getElementById('overlay').classList.add('hidden'); }
+
+function calcAnxiety() {
+  let total=0,ans=0;
+  for(let i=1;i<=6;i++){const s=document.querySelector(`.aq${i}.sel`);if(s){total+=parseInt(s.dataset.s);ans++;}}
+  if(ans===6){const lvl=(total/60)*10;document.getElementById('anxiety-input').value=lvl;document.getElementById('aq-val').textContent=lvl.toFixed(1);document.getElementById('aq-bar-fill').style.width=(lvl*10)+'%';}
+}
+
+function handleMonitor() {
+  const mood=document.getElementById('mood-input').value||'bom', anxiety=parseFloat(document.getElementById('anxiety-input').value)||0,
+        sleep=document.getElementById('sleep-input').value, notes=document.getElementById('notes-input').value;
+  if(!sleep){showModal('⚠️','Campo obrigatório','Selecione a qualidade do sono');return;}
+  let ans=0; for(let i=1;i<=6;i++) if(document.querySelector(`.aq${i}.sel`)) ans++;
+  if(ans<6){showModal('⚠️','Questionário incompleto','Responda todas as 6 perguntas');return;}
+  allRecords.push({id:Date.now(),date:new Date().toISOString(),mood,anxiety_level:anxiety,sleep_quality:sleep,notes});
+  updateStats();
+  document.getElementById('monitor-form').reset();
+  document.getElementById('mood-input').value='bom';
+  document.getElementById('anxiety-input').value=0;
+  document.getElementById('aq-val').textContent='0';
+  document.getElementById('aq-bar-fill').style.width='0%';
+  document.querySelectorAll('.mood-btn').forEach(b=>{b.classList.remove('selected');if(b.dataset.v==='bom')b.classList.add('selected');});
+  for(let i=1;i<=6;i++) document.querySelectorAll(`.aq${i}`).forEach(b=>b.classList.remove('sel'));
+  showModal('✅','Progresso salvo!','Seus dados foram registrados com sucesso');
+}
+
+function updateStats() {
+  if(!allRecords.length) return;
+  const latest=allRecords[allRecords.length-1];
+  const emojis={'muito ruim':'😭','ruim':'😢','neutro':'😐','bom':'🙂','excelente':'😄'};
+  const sleepEmojis={'muito ruim':'😴❌','ruim':'😴','regular':'😐','bom':'😴✓','excelente':'😴✨'};
+  document.getElementById('d-mood-emoji').textContent=emojis[latest.mood]||'😊';
+  document.getElementById('d-mood-text').textContent=latest.mood||'—';
+  document.getElementById('d-anxiety-bar').style.width=(latest.anxiety_level*10)+'%';
+  document.getElementById('d-anxiety-val').textContent=latest.anxiety_level+'/10';
+  document.getElementById('d-sleep-emoji').textContent=sleepEmojis[latest.sleep_quality]||'😴';
+  document.getElementById('d-sleep-text').textContent=latest.sleep_quality||'—';
+  document.getElementById('d-records').textContent=allRecords.length;
+  const pct=Math.round(Math.min((allRecords.length/30)*100,100));
+  document.querySelector('.progress-ring').style.setProperty('--prog', pct+'%');
+  document.getElementById('prog-label').textContent=pct+'%';
+  document.getElementById('recent-entries').innerHTML=allRecords.slice(-5).reverse().map(r=>`
+    <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--c-border);margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="display:flex;gap:8px;">
+          <span style="font-size:20px;">${emojis[r.mood]||'😊'}</span>
+          <div>
+            <p style="font-size:12px;font-weight:600;color:#fff;">${r.mood||'N/A'} · Ansiedade ${r.anxiety_level}/10</p>
+            <p style="font-size:11px;color:var(--c-muted);">Sono: ${r.sleep_quality}${r.notes?` · "${r.notes.substring(0,30)}..."`:''}</p>
+          </div>
+        </div>
+        <p style="font-size:10px;color:var(--c-muted);white-space:nowrap;">${new Date(r.date).toLocaleDateString('pt-BR')}</p>
+      </div>
+    </div>`).join('');
+}
+
+function calcSleep() {
+  const start=document.getElementById('sleep-start').value, end=document.getElementById('sleep-end').value, date=document.getElementById('sleep-date').value;
+  if(!start||!end){showModal('⚠️','Campos vazios','Informe os horários');return;}
+  const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+  let startMin=sh*60+sm, endMin=eh*60+em;
+  if(endMin<=startMin) endMin+=24*60;
+  const totalMin=endMin-startMin, hours=Math.floor(totalMin/60), mins=totalMin%60;
+  let cls,emoji,msg,tips=[];
+  if(totalMin<7*60){cls='sleep-bad';emoji='😴⚠️';msg=`Você dormiu ${hours}h${mins>0?` e ${mins}min`:''}. Abaixo do recomendado (7–9h).`;tips=['🕙 Tente dormir mais cedo.','📵 Desligue as telas 1 hora antes.','☕ Evite cafeína depois das 14h.'];}
+  else if(totalMin>9*60){cls='sleep-warn';emoji='😴💤';msg=`Você dormiu ${hours}h${mins>0?` e ${mins}min`:''}. Dormir demais também pode afetar a disposição.`;tips=['⏰ Tente acordar em horário fixo.','☀️ Exponha-se à luz natural ao acordar.'];}
+  else{cls='sleep-ok';emoji='😌✨';msg=`Parabéns! Você dormiu ${hours}h${mins>0?` e ${mins}min`:''}. Na faixa ideal (7–9h)!`;tips=['🌟 Continue mantendo esse horário.','💪 Bom sono melhora humor e memória.'];}
+  const resultDiv=document.getElementById('sleep-result');
+  resultDiv.innerHTML=`<div class="sleep-box ${cls}" style="margin-top:12px;"><div style="display:flex;gap:10px;"><span style="font-size:24px;">${emoji}</span><div><p style="font-size:13px;font-weight:600;margin-bottom:6px;">${msg}</p><ul style="list-style:none;">${tips.map(t=>`<li style="font-size:11px;opacity:.85;margin-bottom:2px;">${t}</li>`).join('')}</ul></div></div></div>`;
+  const entry={date,start,end,hours,mins,status:cls};
+  sleepHistory.unshift(entry); if(sleepHistory.length>10) sleepHistory=sleepHistory.slice(0,10);
+  localStorage.setItem('nm_sleep_hist',JSON.stringify(sleepHistory)); renderSleepHistory();
+}
+
+function renderSleepHistory() {
+  const c=document.getElementById('sleep-history');
+  if(!sleepHistory.length){c.innerHTML='<p style="font-size:12px;color:var(--c-muted);text-align:center;padding:10px 0;">Nenhum registro ainda.</p>';return;}
+  const icons={'sleep-ok':'✅','sleep-warn':'⚠️','sleep-bad':'❌'};
+  c.innerHTML=sleepHistory.map(e=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--c-border);margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;"><span>${icons[e.status]||'😴'}</span><div><p style="font-size:12px;font-weight:600;color:#fff;">${e.date}</p><p style="font-size:10px;color:var(--c-muted);">${e.start} → ${e.end}</p></div></div><span style="font-size:13px;font-weight:700;color:var(--c-accent);">${e.hours}h${e.mins>0?e.mins+'m':''}</span></div>`).join('');
+}
+
+function handleCheckin() {
+  const humor=parseInt(document.getElementById('ci-humor').value), ansiedade=parseInt(document.getElementById('ci-ansiedade').value),
+        disposicao=parseInt(document.getElementById('ci-disposicao').value), sono=parseInt(document.getElementById('ci-sono').value), social=parseInt(document.getElementById('ci-social').value);
+  const wellbeingScore=humor+disposicao+sono+social, total=Math.round(((wellbeingScore-ansiedade+3)/22)*100);
+  let level,color,borderColor,title,desc,rec;
+  if(total>=70){level='Ótimo';color='#86efac';borderColor='rgba(34,197,94,0.4)';title='🌟 Você está bem!';desc='Seus indicadores de saúde mental estão positivos este mês.';rec=null;}
+  else if(total>=45){level='Moderado';color='#fde68a';borderColor='rgba(251,191,36,0.4)';title='🌤️ Atenção ao equilíbrio';desc='Você está passando por altos e baixos.';rec='Considere usar as ferramentas de bem-estar da NEWMIND.';}
+  else{level='Alerta';color='#fca5a5';borderColor='rgba(244,63,94,0.4)';title='💙 Cuide-se com prioridade';desc='Seus indicadores mostram um período desafiador.';rec='Recomendamos conversar com um profissional de saúde mental.';}
+  const date=new Date().toLocaleDateString('pt-BR'), entry={date,humor,ansiedade,disposicao,sono,social,total,level};
+  checkinHistory.unshift(entry); if(checkinHistory.length>6) checkinHistory=checkinHistory.slice(0,6);
+  localStorage.setItem('nm_checkin_hist',JSON.stringify(checkinHistory));
+  const res=document.getElementById('checkin-result');
+  res.classList.remove('hidden');
+  res.innerHTML=`<div style="padding:14px;border-radius:12px;border:1.5px solid ${borderColor};background:rgba(0,0,0,0.2)"><div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;"><div style="width:64px;height:64px;border-radius:50%;border:2.5px solid ${borderColor};display:flex;flex-direction:column;align-items:center;justify-content:center;"><span style="font-size:18px;font-weight:700;font-family:'DM Serif Display',serif;color:${color}">${total}</span><span style="font-size:9px;color:${color}">/ 100</span></div><div><p style="font-size:15px;font-weight:600;color:#fff;">${title}</p><p style="font-size:11px;color:${color};">${level}</p></div></div><p style="font-size:12px;color:var(--c-muted);">${desc}</p>${rec?`<div style="padding:8px 10px;border-radius:8px;margin-top:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.3);font-size:11px;color:#fde68a;">💡 ${rec}</div>`:''}</div>`;
+  renderCheckinHistory(); checkProfAlert();
+}
+
+function renderCheckinHistory() {
+  const c=document.getElementById('checkin-history');
+  if(!checkinHistory.length){c.innerHTML='<p style="font-size:12px;color:var(--c-muted);text-align:center;padding:10px 0;">Nenhum check-in registrado.</p>';return;}
+  const cols={'Ótimo':'#86efac','Moderado':'#fde68a','Alerta':'#fca5a5'};
+  c.innerHTML=checkinHistory.map(e=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--c-border);margin-bottom:6px;"><div><p style="font-size:12px;font-weight:600;color:#fff;">${e.date}</p><p style="font-size:10px;color:var(--c-muted);">Humor ${e.humor}/5 · Ansiedade ${e.ansiedade}/5</p></div><div style="text-align:right;"><p style="font-size:13px;font-weight:700;color:${cols[e.level]||'var(--c-accent)'};">${e.total}/100</p><p style="font-size:10px;color:${cols[e.level]||'var(--c-muted)'};">${e.level}</p></div></div>`).join('');
+}
+
+function checkProfAlert() {
+  const a=document.getElementById('dash-prof-alert'); if(!a) return;
+  if(checkinHistory.length<2){a.classList.add('hidden');return;}
+  const lowCount=checkinHistory.filter(e=>e.total<45).length;
+  if(lowCount>=2&&lowCount/checkinHistory.length>=0.5) a.classList.remove('hidden');
+  else a.classList.add('hidden');
+}
+
+function showDistraction() {
+  const pool=currentFilter==='all'?distractions:distractions.filter(d=>d.cat===currentFilter);
+  if(!pool.length) return;
+  const d=pool[Math.floor(Math.random()*pool.length)];
+  currentDistraction=d;
+  const card=document.getElementById('distraction-card');
+  card.style.opacity='0';
+  setTimeout(()=>{
+    document.getElementById('di-icon').textContent=d.icon;
+    document.getElementById('di-title').textContent=d.title;
+    document.getElementById('di-desc').textContent=d.desc;
+    document.getElementById('di-dur').textContent=d.duration;
+    card.style.transition='opacity .3s'; card.style.opacity='1';
+  },150);
+}
+
+function saveDistraction() {
+  if(!currentDistraction) return;
+  if(savedDistractions.find(s=>s.title===currentDistraction.title)){showModal('ℹ️','Já salvo!','Esta sugestão já está na sua lista.');return;}
+  savedDistractions.push(currentDistraction);
+  localStorage.setItem('nm_saved_dist',JSON.stringify(savedDistractions));
+  renderSavedDistractions(); showModal('🔖','Salvo!','Sugestão adicionada à sua lista.');
+}
+
+function renderSavedDistractions() {
+  const c=document.getElementById('saved-distractions');
+  if(!savedDistractions.length){c.innerHTML='<p style="font-size:12px;color:var(--c-muted);text-align:center;padding:10px 0;">Nenhuma sugestão salva.</p>';return;}
+  c.innerHTML=savedDistractions.map((d,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--c-border);margin-bottom:6px;"><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:20px;">${d.icon}</span><div><p style="font-size:12px;font-weight:600;color:#fff;">${d.title}</p><p style="font-size:10px;color:var(--c-muted);">${d.duration}</p></div></div><button onclick="removeSaved(${i})" style="background:none;border:1px solid rgba(244,63,94,0.3);color:var(--c-rose);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;">✕</button></div>`).join('');
+}
+
+function removeSaved(i) { savedDistractions.splice(i,1); localStorage.setItem('nm_saved_dist',JSON.stringify(savedDistractions)); renderSavedDistractions(); }
+
+function startBreathing() {
+  if(breathInterval) clearInterval(breathInterval);
+  const circle=document.getElementById('breathing-circle'), timerEl=document.getElementById('breathing-timer'),
+        phaseLabel=document.getElementById('breath-phase-label'),
+        bc=[document.getElementById('bc-1'),document.getElementById('bc-2'),document.getElementById('bc-3')];
+  const phases=[{label:'Inspire',top:'● INSPIRANDO',color:'#2dd4bf',dur:4,cls:'phase-inspire'},{label:'Segure',top:'◆ SEGURANDO',color:'#fbbf24',dur:4,cls:'phase-hold'},{label:'Expire',top:'● EXPIRANDO',color:'#93c5fd',dur:4,cls:'phase-expire'}];
+  let cycle=0,phaseIdx=0,countdown=phases[0].dur;
+  bc.forEach(d=>{d.classList.remove('done');});
+  document.getElementById('breathing-btn').classList.add('hidden');
+  document.getElementById('breathing-stop-btn').classList.remove('hidden');
+  function applyPhase(){const p=phases[phaseIdx];circle.className=p.cls;circle.textContent=p.label;phaseLabel.textContent=p.top;phaseLabel.style.color=p.color;timerEl.style.color=p.color;}
+  function tick(){
+    if(countdown>0){timerEl.textContent=countdown;countdown--;return;}
+    phaseIdx++;
+    if(phaseIdx>=phases.length){phaseIdx=0;cycle++;if(cycle<=3&&bc[cycle-1])bc[cycle-1].classList.add('done');if(cycle>=3){finishBreathing();return;}}
+    countdown=phases[phaseIdx].dur;applyPhase();timerEl.textContent=countdown;countdown--;
+  }
+  applyPhase();timerEl.textContent=countdown;countdown--;
+  breathInterval=setInterval(tick,1000);
+}
+
+function finishBreathing() {
+  clearInterval(breathInterval);breathInterval=null;
+  const circle=document.getElementById('breathing-circle'),timerEl=document.getElementById('breathing-timer'),phaseLabel=document.getElementById('breath-phase-label');
+  circle.className='';circle.textContent='Muito bem! ✨';timerEl.textContent='-';timerEl.style.color='var(--c-teal)';phaseLabel.textContent='✅ COMPLETO';phaseLabel.style.color='#86efac';
+  document.getElementById('breathing-btn').classList.remove('hidden');document.getElementById('breathing-stop-btn').classList.add('hidden');
+  showModal('🌬️','Exercício Completo!','3 ciclos concluídos. Seu sistema nervoso agradece!');
+  setTimeout(()=>{circle.textContent='Pronto?';phaseLabel.textContent='';document.querySelectorAll('.cdot').forEach(d=>{d.classList.remove('done');});},3000);
+}
+
+function stopBreathing() {
+  clearInterval(breathInterval);breathInterval=null;
+  document.getElementById('breathing-circle').className='';document.getElementById('breathing-circle').textContent='Pronto?';
+  document.getElementById('breathing-timer').textContent='-';document.getElementById('breath-phase-label').textContent='';
+  document.getElementById('breathing-btn').classList.remove('hidden');document.getElementById('breathing-stop-btn').classList.add('hidden');
+  document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('done'));
+}
+
+function startMeditation() {
+  let time=300;
+  document.getElementById('meditation-btn').classList.add('hidden');document.getElementById('meditation-stop-btn').classList.remove('hidden');
+  medIv=setInterval(()=>{time--;const m=Math.floor(time/60),s=time%60;document.getElementById('meditation-timer').textContent=`${m}:${String(s).padStart(2,'0')}`;
+    if(time===0){clearInterval(medIv);document.getElementById('meditation-btn').classList.remove('hidden');document.getElementById('meditation-stop-btn').classList.add('hidden');document.getElementById('meditation-timer').textContent='-';showModal('✅','Meditação Completa!','Ótimo trabalho!');}},1000);
+}
+
+function stopMeditation() { clearInterval(medIv);document.getElementById('meditation-btn').classList.remove('hidden');document.getElementById('meditation-stop-btn').classList.add('hidden');document.getElementById('meditation-timer').textContent='-'; }
+
+function toggleSounds() {
+  const c=document.getElementById('sounds-container');
+  const hidden=c.style.display==='none'||c.classList.contains('hidden');
+  if(hidden){c.classList.remove('hidden');c.style.display='flex';document.getElementById('toggle-sounds-btn').textContent='Ocultar';}
+  else{c.style.display='none';document.getElementById('toggle-sounds-btn').textContent='Ver Sons';}
+}
+
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function genBrownNoise(dur=15){const ctx=getAudioCtx(),buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<buf.length;i++){const w=Math.random()*2-1;last=(last+w*0.02)*0.98;d[i]=last*0.5;}return buf;}
+function genThunder(){const ctx=getAudioCtx(),dur=15,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<buf.length;i++){const t=i/ctx.sampleRate;let r=0;for(let j=0;j<3;j++)r+=Math.random()*2-1;r/=3;d[i]=r*.6;}return buf;}
+
+function playSound(e) {
+  e.preventDefault();const s=e.currentTarget.dataset.sound;const ctx=getAudioCtx(),now=ctx.currentTime;
+  if(currentSrc){currentSrc.stop();currentSrc=null;}
+  const buf=s==='ocean'?genBrownNoise(15):genThunder();const src=ctx.createBufferSource();src.buffer=buf;
+  const gain=ctx.createGain();gain.gain.setValueAtTime(.4,now);src.connect(gain);gain.connect(ctx.destination);src.loop=true;src.start(now);currentSrc=src;
+  showModal(s==='ocean'?'🌊':'⛈️',s==='ocean'?'Ruído Marrom':'Trovoada','Tocando por 5 minutos...');
+  setTimeout(()=>{if(currentSrc===src){currentSrc.stop();currentSrc=null;}},300000);
+}
+
+function showModal(icon,title,msg){document.getElementById('modal-icon').textContent=icon;document.getElementById('modal-title').textContent=title;document.getElementById('modal-msg').textContent=msg;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
